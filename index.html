@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Fainer Barber Shop</title>
+<meta name="description" content="מעקב הכנסות למספרה">
+<meta name="theme-color" content="#3A2417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fainer Barber">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preload" href="fonts/frank-hebrew-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heebo-hebrew-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="booting">
+
+<!-- ========== LOCK SCREEN (shown before anything else when Face ID lock is on) ========== -->
+<section id="lock" class="lock" hidden aria-label="האפליקציה נעולה">
+  <div class="lock-inner">
+    <img class="lock-logo" src="icons/icon-192.png" alt="" width="96" height="96">
+    <h1 class="lock-title">Fainer Barber</h1>
+    <p class="lock-sub" id="lockMsg">האפליקציה נעולה</p>
+    <button class="btn-lock" id="lockFaceBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>
+      <span>פתיחה עם Face ID</span>
+    </button>
+    <button class="link-lock" id="lockPinBtn" type="button">כניסה עם קוד גיבוי</button>
+  </div>
+</section>
+
+<!-- ========== APP ========== -->
+<div id="app" class="app" hidden>
+  <main class="screens" id="screens">
+
+    <!-- Screen 1: Today / this month -->
+    <section class="screen" id="screen-today" aria-label="היום">
+      <header class="hero">
+        <div class="hero-top">
+          <p class="hero-date" id="todayDate"></p>
+          <button class="icon-btn" data-open-settings type="button" aria-label="הגדרות">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
+        </div>
+        <p class="hero-label" id="monthLabel">הכנסות החודש</p>
+        <p class="hero-total" id="monthTotal" aria-live="polite"><span class="num" dir="ltr">₪0</span></p>
+        <p class="hero-meta" id="monthMeta"></p>
+      </header>
+
+      <div class="screen-body">
+        <div class="actions">
+          <button class="act act-adult" id="btnAdult" type="button">
+            <span class="act-name">תספורת מבוגר</span>
+            <span class="act-price"><span id="priceAdult"></span></span>
+          </button>
+          <button class="act act-soldier" id="btnSoldier" type="button">
+            <span class="act-name">תספורת חייל</span>
+            <span class="act-price"><span id="priceSoldier"></span></span>
+          </button>
+          <button class="act act-custom" id="btnCustom" type="button">
+            <span class="act-custom-text">
+              <span class="act-name">בחירה חופשית</span>
+              <span class="act-hint">סכום לבחירה, בקפיצות של 5</span>
+            </span>
+            <span class="act-custom-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="nudge" id="installHint" hidden>
+          <span>להתקנה כאפליקציה: כפתור השיתוף ← „הוספה למסך הבית״</span>
+        </div>
+
+        <div class="nudge" id="backupNudge" hidden>
+          <span>עבר זמן מאז הגיבוי האחרון</span>
+          <button type="button" id="nudgeBackupBtn">גיבוי עכשיו</button>
+        </div>
+
+        <section class="today">
+          <div class="section-head">
+            <h2>היום</h2>
+            <span class="section-sum" id="todaySum"></span>
+          </div>
+          <ul class="entry-list" id="todayList"></ul>
+          <p class="empty" id="todayEmpty">עדיין אין תספורות היום</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Screen 2: Months -->
+    <section class="screen is-off" id="screen-months" aria-label="חודשים">
+      <header class="hero hero-small">
+        <div class="hero-top">
+          <h1 class="hero-title">חודשים</h1>
+          <button class="icon-btn" data-open-settings type="button" aria-label="הגדרות">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
+        </div>
+        <p class="hero-meta">הקש על חודש כדי לראות את הפירוט</p>
+      </header>
+      <div class="screen-body months-body">
+        <ul class="month-list" id="monthList"></ul>
+      </div>
+      <div class="cumulative" id="cumulative">
+        <div>
+          <p class="cum-label">סה״כ מצטבר</p>
+          <p class="cum-meta" id="cumMeta"></p>
+        </div>
+        <p class="cum-total" id="cumTotal"><span class="num" dir="ltr">₪0</span></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="ניווט">
+    <button class="tab is-active" data-tab="today" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+      <span>היום</span>
+    </button>
+    <button class="tab" data-tab="months" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>
+      <span>חודשים</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ========== SHEETS ========== -->
+<div class="backdrop" id="backdrop" hidden></div>
+
+<!-- Custom amount -->
+<section class="sheet" id="sheetCustom" hidden role="dialog" aria-modal="true" aria-labelledby="customTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="customTitle">בחירה חופשית</h2>
+  <p class="custom-value" id="customValue"><span class="num" dir="ltr">₪30</span></p>
+  <div class="slider-wrap" id="sliderWrap">
+    <button class="step-btn" id="stepUp" type="button" aria-label="הוסף 5">+5</button>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-label="סכום">
+      <div class="slider-track"><div class="slider-fill" id="sliderFill"></div></div>
+      <div class="slider-ticks" id="sliderTicks"></div>
+      <div class="slider-thumb" id="sliderThumb"></div>
+    </div>
+    <button class="step-btn" id="stepDown" type="button" aria-label="הפחת 5">−5</button>
+  </div>
+  <div class="slider-scale" aria-hidden="true"><span dir="ltr">0</span><span dir="ltr">50</span><span dir="ltr">100</span></div>
+  <div class="typed-fallback" id="typedFallback" hidden>
+    <input id="typedInput" type="number" inputmode="numeric" min="0" max="100" step="5" placeholder="סכום">
+  </div>
+  <button class="btn-primary" id="customConfirm" type="button">הוספה</button>
+  <button class="btn-ghost" data-close-sheet type="button">ביטול</button>
+</section>
+
+<!-- Month details -->
+<section class="sheet sheet-tall" id="sheetMonth" hidden role="dialog" aria-modal="true" aria-labelledby="monthSheetTitle">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="monthSheetTitle"></h2>
+    <button class="close-x" data-close-sheet type="button" aria-label="סגירה">×</button>
+  </div>
+  <p class="month-sheet-total" id="monthSheetTotal"></p>
+  <div class="breakdown" id="monthBreakdown"></div>
+  <div class="sheet-scroll" id="monthDays"></div>
+</section>
+
+<!-- Settings -->
+<section class="sheet sheet-tall" id="sheetSettings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="settingsTitle">הגדרות</h2>
+    <button class="close-x" data-close-sheet type="button" aria-label="סגירה">×</button>
+  </div>
+  <div class="sheet-scroll">
+    <h3 class="set-h">מחירים</h3>
+    <div class="card">
+      <div class="price-row">
+        <span>תספורת מבוגר</span>
+        <div class="stepper" data-price="adultPrice">
+          <button type="button" data-delta="5" aria-label="העלה">+</button>
+          <input type="number" inputmode="numeric" min="0" max="1000" aria-label="מחיר מבוגר">
+          <button type="button" data-delta="-5" aria-label="הורד">−</button>
+        </div>
+      </div>
+      <div class="price-row">
+        <span>תספורת חייל</span>
+        <div class="stepper" data-price="soldierPrice">
+          <button type="button" data-delta="5" aria-label="העלה">+</button>
+          <input type="number" inputmode="numeric" min="0" max="1000" aria-label="מחיר חייל">
+          <button type="button" data-delta="-5" aria-label="הורד">−</button>
+        </div>
+      </div>
+      <p class="card-note">שינוי מחיר משפיע רק על תספורות חדשות. מה שכבר נרשם נשאר כמו שהוא.</p>
+    </div>
+
+    <h3 class="set-h">אבטחה</h3>
+    <div class="card">
+      <label class="toggle-row">
+        <span>
+          <span class="row-title">נעילה עם Face ID</span>
+          <span class="row-sub" id="lockStatus">האפליקציה תבקש Face ID בכל פתיחה</span>
+        </span>
+        <input type="checkbox" class="switch" id="lockToggle">
+      </label>
+    </div>
+
+    <h3 class="set-h">גיבוי ושחזור</h3>
+    <div class="card">
+      <div class="two-btns">
+        <button class="btn-secondary" id="backupBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          גיבוי לקובץ
+        </button>
+        <button class="btn-secondary" id="restoreBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          שחזור מקובץ
+        </button>
+      </div>
+      <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+      <p class="card-note" id="backupInfo"></p>
+    </div>
+
+    <h3 class="set-h">איך הנתונים נשמרים</h3>
+    <div class="card">
+      <p class="card-text">כל תספורת נשמרת מיד באחסון הקבוע של האייפון, בשני עותקים פנימיים, ונשארת גם אחרי סגירה, הפעלה מחדש או שבועות בלי לפתוח. מה שמוחק את הנתונים: מחיקת האפליקציה ממסך הבית או מחיקת נתוני אתרים בהגדרות Safari. לכן כדאי לגבות לקובץ מדי פעם.</p>
+      <p class="card-note" id="storageInfo"></p>
+    </div>
+    <p class="version">Fainer Barber Shop · גרסה <span id="appVersion"></span></p>
+  </div>
+</section>
+
+<!-- PIN pad -->
+<section class="sheet pin-sheet" id="sheetPin" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <h2 class="sheet-title" id="pinTitle">הזנת קוד</h2>
+  <p class="pin-sub" id="pinSub"></p>
+  <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pin-pad" id="pinPad" dir="ltr">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" data-k="cancel" class="pin-fn">ביטול</button><button type="button" data-k="0">0</button><button type="button" data-k="del" class="pin-fn" aria-label="מחיקה">⌫</button>
+  </div>
+</section>
+
+<!-- Confirm dialog -->
+<section class="dialog" id="dialog" hidden role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog-box">
+    <h2 id="dialogTitle"></h2>
+    <p id="dialogText"></p>
+    <div class="dialog-btns">
+      <button type="button" id="dialogCancel">ביטול</button>
+      <button type="button" id="dialogOk">אישור</button>
+    </div>
+  </div>
+</section>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastText"></span>
+  <button type="button" id="toastUndo">ביטול</button>
+</div>
+
+<div class="privacy-cover" id="privacyCover" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
